@@ -83,7 +83,9 @@ allem bei Fähigkeiten mit längerer Ausholzeit und als Erinnerung, was gerade p
 tun muss, sagt er erst, wenn es für den Boss eine Mod gibt.
 
 Die Ludra-Ansagen stammen seit 0.7.0 aus unseren eigenen Mitschnitten des überarbeiteten Raids (Kill am 12.11.26).
-Rahu und Ketu beruhen zum Teil noch auf Guides. Neue Versionen installieren sich automatisch.
+Rahu und Ketu beruhen zum Teil noch auf Guides. Seit 0.8.0 hat Ludra Hard (Zone 600083) eigene Ansagen für Ketu
+und Ludra aus unseren Hard-Raids vom 21. und 23.11.26 (andere Rotation in Phase 1, Orb-Check, Warnung vor dem
+Schwanzschlag, „Blocken in 3“ nach den Lasern). Neue Versionen installieren sich automatisch.
 
 ## Beim Bau der Countdown-Timer helfen
 

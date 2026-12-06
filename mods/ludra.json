@@ -11,10 +11,18 @@
   // After the first raid: run "RaidAnsager analyse <recording.pcapng>" and confirm or fix the codes from the draft.
   // 2026-11-21a: Ludra rebuilt from the kill raid of 2026-11-12 (7 pulls, Ludra killed). Mechanics named by players
   //  from the video, timings measured in the recording. NC reworked Ludra on 2026-11-04, the guides are outdated.
+  // 2026-11-22a: Hard (zone 600083) gets its own Ketu and Ludra entries from the hard raid of 2026-11-21 (Ketu 14 pulls,
+  //  Ludra 10 pulls, Rahu killed): Ludra hard has a different phase-1 rotation, so the normal timings do not fit there.
+  // 2026-11-22b: tail swipe warning on hard (players: 1803080 = tail swipe, kills everyone behind him when he turns).
+  // 2026-11-23a: Ketu "red sickle" named by players (1801840/1801843 = ground strike, 1801841/1801842 = red zone on one
+  //  side, the second one on the other side). Callouts on normal and hard.
+  // 2026-11-23b: Ludra hard orb callout on the red orbs appearing (half of the waves come without cast 1803200).
+  // 2026-11-23c: Ludra hard after 50 %: "Block in 3" after every laser (280/290 → sickle 380 +8.4 s or fake Zikel 370 +8.0 s,
+  //   10 of 13 lasers on 23.11.), "Fake Zikel in 3" after tornadoes 350 (370 +6.1 s, 6 of 7).
   // Texts: a plain string, or one per language { "en": "…", "de": "…" }.
   "id": "ludra",
   "name": "Sanctuary: Eternal Ludra",
-  "version": "2026-11-21b",
+  "version": "2026-11-23c",
   "zones": [600082, 600083],
   "notes": "Fusion reactor first (runners left/right only when the side reactors activate), then Rahu and Ketu in parallel (two groups of five), then Ludra with all ten.",
   "bosses": [
@@ -185,7 +193,7 @@
     {
       "id": "ketu",
       "name": "Abyssal Wings Ketu",
-      "npc": [2301007, 2300283],
+      "npc": [2301007],
       "triggers": [
         {
           "name": "Pull",
@@ -209,6 +217,34 @@
           "cooldown": 10,
           "verified": true,
           "note": "Players 2026-11-08: NOT the orbs - comes when the phase with the converging areas ends and everyone has to go to the middle. 1801980 at ~84 % and 55–59 %; evil spirits 2920674/2920675 appear 6.4 s later (meaning unclear); 1801880 +1.4 s, 1801887 +6.0 s, 1801902 +12 s; Ketu's HP stays put meanwhile. Check with screenshots"
+        },
+        {
+          "name": "Red sickle 1 (1801840)",
+          "on": "cast",
+          "skill": [1801840],
+          "say": { "en": "Sickle", "de": "Sichel" },
+          "show": { "en": "RED SICKLE – avoid the red side", "de": "ROTE SICHEL – rote Seite meiden" },
+          "color": "#FF5050",
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Red sickle", "de": "Rote Sichel" }, "in": 2.9, "warn": 0 },
+          "cooldown": 3,
+          "verified": true,
+          "note": "Players 2026-11-23: 'red sickle' - ground strike, then a red zone on one side. Always 840 → first sickle 841 or 842 (random, 12/14 on normal) after 1.7 s, its hit 1.2–1.4 s later = 2.9 s after 840 (26 combos on normal)"
+        },
+        {
+          "name": "Red sickle 2 (1801843)",
+          "on": "cast",
+          "skill": [1801843],
+          "say": { "en": "Switch sides", "de": "Seite wechseln" },
+          "show": { "en": "SICKLE 2 – SWITCH SIDES", "de": "SICHEL 2 – SEITE WECHSELN" },
+          "color": "#FF5050",
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Sickle other side", "de": "Sichel andere Seite" }, "in": 2.9, "warn": 0 },
+          "cooldown": 3,
+          "verified": true,
+          "note": "Players 2026-11-23: second ground strike, the red zone is now on the other side. 843 comes 3.8 s after the first sickle, the second sickle (the other code of 841/842) 1.7 s later, its hit 2.9 s after 843"
         },
         {
           "name": "Eyes",
@@ -255,9 +291,115 @@
       ]
     },
     {
+      // Hard (zone 600083), raid 2026-11-21: 14 pulls, best 13.3 %, no kill. Same skill codes as normal plus a fixed
+      // opening rotation (800/810 → 860/870 → 840 combo → 820 → 850/851 → 934/930 → 932 → 980 at 51–66 s).
+      // The three deadliest hits get overlay countdowns (no speech until players name what to do).
+      "id": "ketu-hard",
+      "name": "Abyssal Wings Ketu (Hard)",
+      "npc": [2300283],
+      "triggers": [
+        {
+          "name": "Pull",
+          "on": "pull",
+          "say": {
+            "en": "Ketu. Catch the falling orbs before they land. Keep the soul stones for twenty-five percent",
+            "de": "Ketu. Fallende Kugeln vor dem Aufprall abfangen. Seelensteine für fünfundzwanzig Prozent aufheben"
+          },
+          "show": { "en": "KETU – catch orbs · keep soul stones", "de": "KETU – Kugeln abfangen · Seelensteine aufheben" },
+          "sound": "info",
+          "showSeconds": 6
+        },
+        {
+          "name": "Heavy hit after 1801950",
+          "on": "cast",
+          "skill": [1801950, 1801956],
+          "sound": "none",
+          "bar": { "text": { "en": "Heavy hit", "de": "Schwerer Treffer" }, "in": 3.3, "warn": 0 },
+          "cooldown": 2,
+          "note": "Deadliest attack on hard (28 deaths in 14 pulls). 1801952 follows 1801950 / 1801956 after 2.1 s (81 of 105), its hit lands 3.3 s and 1801951 4.0–4.3 s after the first cast; players die 3.5–4.6 s after it. What to do is still open"
+        },
+        {
+          "name": "Red sickle 1 (1801840)",
+          "on": "cast",
+          "skill": [1801840],
+          "say": { "en": "Sickle", "de": "Sichel" },
+          "show": { "en": "RED SICKLE – avoid the red side", "de": "ROTE SICHEL – rote Seite meiden" },
+          "color": "#FF5050",
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Red sickle", "de": "Rote Sichel" }, "in": 2.9, "warn": 0 },
+          "cooldown": 3,
+          "note": "Players 2026-11-23: 'red sickle' - ground strike, then a red zone on one side, then a second one on the other side. 840 → first sickle (841 or 842, random 44/42) after 1.7 s, hit 1.2–1.4 s later = 2.9 s after 840 (88 combos). Hard 21.11.: 27 deaths, at the first sickle as well as at the second (players not switching sides)"
+        },
+        {
+          "name": "Red sickle 2 (1801843)",
+          "on": "cast",
+          "skill": [1801843],
+          "say": { "en": "Switch sides", "de": "Seite wechseln" },
+          "show": { "en": "SICKLE 2 – SWITCH SIDES", "de": "SICHEL 2 – SEITE WECHSELN" },
+          "color": "#FF5050",
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Sickle other side", "de": "Sichel andere Seite" }, "in": 2.9, "warn": 0 },
+          "cooldown": 3,
+          "note": "Second ground strike, red zone on the other side: 843 → second sickle after 1.7 s, hit 2.9 s after 843; the two sickles are 5.4–5.9 s apart (83 combos)"
+        },
+        {
+          "name": "To the middle (1801980)",
+          "on": "cast",
+          "skill": [1801980],
+          "say": { "en": "Middle", "de": "In die Mitte" },
+          "show": { "en": "TO THE MIDDLE", "de": "IN DIE MITTE" },
+          "sound": "info",
+          "showSeconds": 4,
+          "cooldown": 10,
+          "note": "As on normal. Hard: 1801980 first at 51–66 s (14 of 14), 1801880 1.3 s later, then 1801963 every second"
+        },
+        {
+          "name": "Eyes",
+          "on": "cast",
+          "skill": [1801962],
+          "say": { "en": "Eyes: red look at it, blue look away", "de": "Augen: rot anschauen, blau wegschauen" },
+          "show": { "en": "RED LOOK AT IT – BLUE LOOK AWAY", "de": "ROT ANSCHAUEN – BLAU WEGSCHAUEN" },
+          "color": "#FF7070",
+          "sound": "alarm",
+          "cooldown": 5,
+          "verified": false,
+          "note": "As on normal (a guess). Hard: 1801962 at 217–249 s, the similar 1801969 at 83–98 s, both followed by 1801892 after 0.5 s"
+        },
+        {
+          "name": "Power Eruption in 10 s",
+          "on": "cast",
+          "skill": [1801981],
+          "say": { "en": "Power eruption in 10. Go to your soul stone", "de": "Krafteruption in 10. Zum eigenen Seelenstein" },
+          "show": { "en": "POWER ERUPTION – own soul stone", "de": "KRAFTERUPTION – eigener Seelenstein" },
+          "color": "#FF5050",
+          "sound": "alarm",
+          "showSeconds": 5,
+          "bar": {
+            "text": { "en": "Power Eruption", "de": "Krafteruption" },
+            "in": 10,
+            "warn": 5,
+            "warnSay": { "en": "Eruption in 5", "de": "Eruption in 5" }
+          },
+          "cooldown": 10,
+          "note": "Hard: 1801981 at 335–411 s (9 pulls), 1801972 from +4.4 s every 1–2 s, Eruption of Power 1801970 at +12.3 s as on normal. 22 deaths during the 1801972 ticks: the soul stone text from the guild plan may be wrong"
+        },
+        {
+          "name": "Power Eruption",
+          "on": "cast",
+          "skill": [1801970],
+          "show": { "en": "POWER ERUPTION", "de": "KRAFTERUPTION" },
+          "color": "#FF5050",
+          "sound": "none",
+          "cooldown": 10
+        }
+      ]
+    },
+    {
       "id": "ludra",
       "name": "Eternal Ludra",
-      "npc": [2301014, 2090719, 2300290],
+      "npc": [2301014, 2090719],
       "resetAfter": 60,
       // Raid 2026-11-12, 7 pulls incl. the kill. Phase 1 (100 → ~57 %) is a fixed time rotation (±0.3 s), the gaps below
       // are the same in every pull. "Jump" is spoken by the bar running out (endSay): two triggers that predict the same
@@ -611,6 +753,449 @@
           },
           "cooldown": 8,
           "note": "1803410 at 5–10 % (red and blue circles), explosion 1803030 exactly 8.0 s later. 'Own colour' from the guild plan, not checked"
+        }
+      ]
+    },
+    {
+      // Hard (zone 600083), raid 2026-11-21: 10 pulls, best 61.5 %, none reached bingo. Same skill codes and mechanics
+      // as normal, but a different phase-1 rotation: 0.9 1803080 → 3.9 050 → 9.5 120 → 14.1 140 → 15.9 150 → 20.7 050
+      // → 25.5 220 → a random slot (080/090/100/110/130/060) → 225 → +6.2 200 → +9.0 170/450 → +5.1 160 → +4.2 240
+      // → +7.4 210 → +5.9 120 → +4.6 250 → +4.3 210 → +5.9 120 → +4.6 230 → +10.1 170/450 … (gaps ±0.1 s).
+      // 1803225 comes every ~78 s here, so it cannot mark bingo as on normal.
+      // Deaths per attack (excluding the wipe at the end): 210 tornadoes 17 (1.1–1.5 s after the cast), 080 13 (0.3 s),
+      // 250 stomp + spikes 11 (1.0 s), second wave of the 140/150 stomp 8, 120 cone 5, 225 landing 5.
+      "id": "ludra-hard",
+      "name": "Eternal Ludra (Hard)",
+      "npc": [2300290],
+      "resetAfter": 60,
+      "triggers": [
+        {
+          "name": "Pull",
+          "on": "pull",
+          "say": {
+            "en": "Ludra. Red orbs only with block or invincibility. Dodge the tornado before collecting",
+            "de": "Ludra. Rote Kugeln nur mit Block oder Unverwundbarkeit. Erst dem Tornado ausweichen, dann sammeln"
+          },
+          "show": { "en": "LUDRA – red orb: block / invincible", "de": "LUDRA – Rote Kugel: Block/Unverwundbar" },
+          "sound": "info",
+          "showSeconds": 6
+        },
+
+        // ---------------------------------------------------------------- phase 1
+        {
+          "name": "Stomp with two waves",
+          "on": "cast",
+          "skill": [1803140],
+          "show": { "en": "STOMP – JUMP TWICE", "de": "STAMPFER – ZWEIMAL SPRINGEN" },
+          "sound": "none",
+          "showSeconds": 4,
+          "bar": { "text": { "en": "Jump", "de": "Springen" }, "in": 2.6, "warn": 0, "endSay": { "en": "Jump", "de": "Springen" } },
+          "cooldown": 5,
+          "note": "Hard: first wave 1803150 hits 3.0–3.1 s after 1803140 (helper 1803155 3.3 s), the second wave (helper 1803155) 4.2–4.3 s after it"
+        },
+        {
+          "name": "Stomp: second wave",
+          "on": "cast",
+          "skill": [1803140],
+          "delay": 2.7,
+          "sound": "none",
+          "bar": { "text": { "en": "Jump again", "de": "Nochmal springen" }, "in": 0.9, "warn": 0, "endSay": { "en": "Jump", "de": "Springen" } },
+          "cooldown": 5,
+          "note": "Hard: 8 deaths 4.0–5.5 s after 1803140, i.e. the second wave. Spoken 3.6 s after the cast, 0.6 s before it hits"
+        },
+        {
+          "name": "Ludra jumps up",
+          "on": "cast",
+          "skill": [1803225],
+          "show": { "en": "LUDRA JUMPS – landing, then spikes", "de": "LUDRA SPRINGT – Landung, dann Stacheln" },
+          "sound": "none",
+          "showSeconds": 4,
+          "bar": {
+            "text": { "en": "Landing", "de": "Landung" },
+            "in": 4.3,
+            "warn": 2,
+            "warnSay": { "en": "Landing in 2", "de": "Landung in 2" }
+          },
+          "cooldown": 5,
+          "note": "Hard: landing hit 4.1–4.7 s after the cast, 5 deaths 3.5–5.9 s after it"
+        },
+        {
+          "name": "Orbs in 6 (after the landing)",
+          "on": "cast",
+          "skill": [1803225],
+          "sound": "none",
+          "bar": { "text": { "en": "Orbs", "de": "Orbs" }, "in": 6.2, "warn": 0 },
+          "cooldown": 5,
+          "note": "Hard: orb summon 1803200 follows 1803225 after 6.2–6.3 s (13 of 13)"
+        },
+        {
+          "name": "Orb summon",
+          "on": "cast",
+          "skill": [1803200],
+          "show": { "en": "ORBS", "de": "ORBS" },
+          "sound": "none",
+          "showSeconds": 4,
+          "bar": { "text": { "en": "Orb check", "de": "Orb-Check" }, "in": 6.8, "warn": 0 },
+          "cooldown": 5,
+          "note": "Only the waves with 6+2 orbs start with 1803200 (orbs appear 0.75 s later); speech comes from the spawn trigger below, which covers every wave. Same bar text, so the spawn bar replaces this one"
+        },
+        {
+          "name": "Orb wave (red orbs appear)",
+          "on": "spawn",
+          "npc": [2920754],
+          "say": { "en": "Orbs", "de": "Orbs" },
+          "show": { "en": "ORBS – red: block / invincible", "de": "ORBS – Rot: Block/Unverwundbar" },
+          "sound": "alarm",
+          "showSeconds": 4,
+          "bar": {
+            "text": { "en": "Orb check", "de": "Orb-Check" },
+            "in": 6.0,
+            "warn": 3,
+            "warnSay": { "en": "Orb check in 3", "de": "Orb-Check in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard 2026-11-21: 24 orb waves, every 6+2 or 4+2 orbs (small 2920752 = blue, big 2920754 = red); only 12 start with 1803200, the 4+2 waves come without a boss cast. A red orb left lying explodes with 1803204 6.1–8.5 s after it appears = raid wipe (7 of 10 pulls, 57 deaths); a blue one with 1803203 after 8.45 s (raid damage). Tornado 1803210 comes 2.0 s after the orbs in 12 waves (15 of 22 tornado deaths inside orb waves)"
+        },
+        {
+          "name": "Tornadoes and stomp after the purple floor",
+          "on": "cast",
+          "skill": [1803240],
+          "sound": "none",
+          "bar": {
+            "text": { "en": "Tornadoes", "de": "Tornados" },
+            "in": 8.5,
+            "warn": 3,
+            "warnSay": { "en": "Tornadoes in 3", "de": "Tornados in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard: 1803210 follows 1803240 after 7.4 s (7 of 7), its helper 1803215 hits 1.1–1.4 s later and kills (17 deaths)"
+        },
+        {
+          "name": "Stomp + spikes in 18 s",
+          "on": "cast",
+          "skill": [1803240],
+          "sound": "none",
+          "bar": {
+            "text": { "en": "Stomp + spikes", "de": "Stampfer + Stacheln" },
+            "in": 18.9,
+            "warn": 5,
+            "warnSay": { "en": "Stomp in 5, dodge or block", "de": "Stampfer in 5, ausweichen oder blocken" }
+          },
+          "cooldown": 5,
+          "note": "Hard as normal: 1803250 follows 1803240 after 17.9 s (4 of 4), its hit 1.0–1.1 s later (11 deaths)"
+        },
+        {
+          "name": "Stomp + spikes",
+          "on": "cast",
+          "skill": [1803250],
+          "show": { "en": "STOMP + SPIKES – DODGE / BLOCK", "de": "STAMPFER + STACHELN – AUSWEICHEN / BLOCKEN" },
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": {
+            "text": { "en": "Tornadoes", "de": "Tornados" },
+            "in": 5.4,
+            "warn": 3,
+            "warnSay": { "en": "Tornadoes in 3", "de": "Tornados in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard: 1803210 follows 1803250 after 4.3–4.4 s (5 of 6), deaths 1.1–1.5 s after 1803210"
+        },
+        {
+          "name": "Out of the middle in 18 s",
+          "on": "cast",
+          "skill": [1803250],
+          "sound": "none",
+          "bar": {
+            "text": { "en": "Out of the middle", "de": "Raus aus der Mitte" },
+            "in": 17.7,
+            "warn": 5,
+            "warnSay": { "en": "Out of the middle in 5", "de": "Mitte raus in 5" }
+          },
+          "cooldown": 5,
+          "note": "Hard as normal: 1803230 follows 1803250 after 14.8–14.9 s (2 of 2), its hit 2.8 s later"
+        },
+        {
+          "name": "Tornadoes",
+          "on": "cast",
+          "skill": [1803210],
+          "show": { "en": "TORNADOES", "de": "TORNADOS" },
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Cone on the marked player", "de": "Kegel auf Markiertem" }, "in": 6.4, "warn": 0 },
+          "cooldown": 5,
+          "note": "1803120 (45° cone on the marked player) follows 1803210 after 5.9 s (7 of 9 on hard), hit 0.5 s later"
+        },
+        {
+          "name": "Red AoE in the middle",
+          "on": "cast",
+          "skill": [1803230],
+          "say": { "en": "Out of the middle", "de": "Raus aus der Mitte" },
+          "show": { "en": "OUT OF THE MIDDLE", "de": "RAUS AUS DER MITTE" },
+          "sound": "alarm",
+          "showSeconds": 3,
+          "cooldown": 5
+        },
+        {
+          "name": "Tornadoes spawn, then cross AoE",
+          "on": "cast",
+          "skill": [1803170, 1803450],
+          "show": { "en": "TORNADOES – then cross AoE", "de": "TORNADOS – danach Kreuz-AoE" },
+          "sound": "none",
+          "showSeconds": 4,
+          "bar": {
+            "text": { "en": "Cross AoE", "de": "Kreuz-AoE" },
+            "in": 8.0,
+            "warn": 3,
+            "warnSay": { "en": "Cross in 3", "de": "Kreuz in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard: 1803160 follows 1803450 after 5.0–5.1 s (1803450 comes 0.3 s after 1803170)"
+        },
+        {
+          "name": "Purple Bolt (bingo running)",
+          "on": "cast",
+          "skill": [1803010],
+          "say": { "en": "Bingo", "de": "Bingo" },
+          "show": { "en": "BINGO – walk your route", "de": "BINGO – eigene Route laufen" },
+          "color": "#FFB000",
+          "sound": "alarm",
+          "showSeconds": 5,
+          "bar": {
+            "text": { "en": "Bingo check", "de": "Bingo-Check" },
+            "in": 20.3,
+            "warn": 5,
+            "warnSay": { "en": "Bingo check in 5", "de": "Bingo-Check in 5" }
+          },
+          "cooldown": 5,
+          "verified": false,
+          "note": "Not reached on hard yet; on normal the check 1803440 came 20.3–20.4 s after Purple Bolt (7 of 7)"
+        },
+        {
+          "name": "Ludra changes side (bingo)",
+          "on": "cast",
+          "skill": [1803224],
+          "show": { "en": "LUDRA CHANGES SIDE", "de": "LUDRA WECHSELT DIE SEITE" },
+          "sound": "none",
+          "showSeconds": 3
+        },
+        {
+          "name": "Tail swipe possible (after 1803220)",
+          "on": "cast",
+          "skill": [1803220],
+          "delay": 2.4,
+          "say": { "en": "Tail swipe possible, not behind him", "de": "Schwanzschlag möglich, nicht hinter den Boss" },
+          "show": { "en": "TAIL SWIPE? – NOT BEHIND THE BOSS", "de": "SCHWANZSCHLAG? – NICHT HINTER DEN BOSS" },
+          "sound": "info",
+          "showSeconds": 3,
+          "cooldown": 5,
+          "note": "Players: 1803080 is his tail swipe, it kills everyone behind him; normally nobody stands there, but sometimes he turns. Hard: 1803080 follows 1803220 after 4.9 s in 3 of 14 casts (10 deaths), otherwise 090/225/100/110/120 come after 5.5 s. Spoken 2.5 s before the swipe"
+        },
+        {
+          "name": "Tail swipe possible (after 1803130)",
+          "on": "cast",
+          "skill": [1803130],
+          "delay": 1.8,
+          "say": { "en": "Tail swipe possible, not behind him", "de": "Schwanzschlag möglich, nicht hinter den Boss" },
+          "show": { "en": "TAIL SWIPE? – NOT BEHIND THE BOSS", "de": "SCHWANZSCHLAG? – NICHT HINTER DEN BOSS" },
+          "sound": "info",
+          "showSeconds": 3,
+          "cooldown": 5,
+          "note": "Hard: 1803080 follows 1803130 after 4.3 s in 2 of 5 casts (3 deaths). Spoken 2.5 s before the swipe"
+        },
+        {
+          "name": "No callout",
+          "on": "cast",
+          "skill": [1803000, 1803030, 1803080, 1803090, 1803100, 1803110, 1803060],
+          "sound": "none",
+          "note": "1803080 = tail swipe (players), kills 0.3 s after the cast – too fast to call, hence the warnings after 1803220 / 1803130. The other random-slot attacks 090/100/110/060 killed rarely"
+        },
+
+        // ---------------------------------------------------------------- from ~50 % (as normal, not reached on hard yet)
+        {
+          "name": "Orbs, then jump",
+          "on": "cast",
+          "skill": [1803360],
+          "say": { "en": "Orbs", "de": "Orbs" },
+          "show": { "en": "ORBS – then jump", "de": "ORBS – dann springen" },
+          "sound": "info",
+          "showSeconds": 4,
+          "bar": { "text": { "en": "Jump", "de": "Springen" }, "in": 5.6, "warn": 0, "endSay": { "en": "Jump", "de": "Springen" } },
+          "cooldown": 5,
+          "verified": false
+        },
+        {
+          "name": "Second jump after orbs",
+          "on": "cast",
+          "skill": [1803360],
+          "delay": 6.0,
+          "sound": "none",
+          "bar": { "text": { "en": "Jump", "de": "Springen" }, "in": 9.7, "warn": 0, "endSay": { "en": "Jump", "de": "Springen" } },
+          "cooldown": 5,
+          "verified": false
+        },
+        {
+          "name": "Direction change south, then jump",
+          "on": "cast",
+          "skill": [1803272],
+          "show": { "en": "LUDRA TO THE SOUTH – jump soon", "de": "LUDRA NACH SÜDEN – gleich springen" },
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Jump", "de": "Springen" }, "in": 4.8, "warn": 0, "endSay": { "en": "Jump", "de": "Springen" } },
+          "cooldown": 5,
+          "verified": false
+        },
+        {
+          "name": "Direction change north, then jump",
+          "on": "cast",
+          "skill": [1803273],
+          "show": { "en": "LUDRA TO THE NORTH – jump soon", "de": "LUDRA NACH NORDEN – gleich springen" },
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": { "text": { "en": "Jump", "de": "Springen" }, "in": 4.8, "warn": 0, "endSay": { "en": "Jump", "de": "Springen" } },
+          "cooldown": 5,
+          "verified": false
+        },
+        {
+          "name": "Stomp at the edge",
+          "on": "cast",
+          "skill": [1803310],
+          "show": { "en": "JUMP", "de": "SPRINGEN" },
+          "sound": "none",
+          "showSeconds": 1.5
+        },
+        {
+          "name": "Spikes",
+          "on": "cast",
+          "skill": [1803260],
+          "show": { "en": "SPIKES", "de": "STACHELN" },
+          "sound": "none",
+          "showSeconds": 3
+        },
+        {
+          "name": "Laser left to right",
+          "on": "cast",
+          "skill": [1803280],
+          "say": { "en": "Laser left to right", "de": "Laser links nach rechts" },
+          "show": { "en": "LASER LEFT → RIGHT", "de": "LASER LINKS → RECHTS" },
+          "sound": "alarm",
+          "showSeconds": 4,
+          "bar": {
+            "text": { "en": "Block (sickle / fake Zikel)", "de": "Blocken (Sichel / Fake-Zikel)" },
+            "in": 8.0,
+            "warn": 3,
+            "warnSay": { "en": "Block in 3", "de": "Blocken in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard 23.11.: after every laser comes sickle 380 (+8.4 s, 6x), fake Zikel 370 (+8.0 s, 4x) or Zikel 390 (+9.5-12.5 s, 3x); 380 and 370 are both blocked"
+        },
+        {
+          "name": "Laser right to left",
+          "on": "cast",
+          "skill": [1803290],
+          "say": { "en": "Laser right to left", "de": "Laser rechts nach links" },
+          "show": { "en": "LASER RIGHT → LEFT", "de": "LASER RECHTS → LINKS" },
+          "sound": "alarm",
+          "showSeconds": 4,
+          "bar": {
+            "text": { "en": "Block (sickle / fake Zikel)", "de": "Blocken (Sichel / Fake-Zikel)" },
+            "in": 8.0,
+            "warn": 3,
+            "warnSay": { "en": "Block in 3", "de": "Blocken in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard 23.11.: after every laser comes sickle 380 (+8.4 s, 6x), fake Zikel 370 (+8.0 s, 4x) or Zikel 390 (+9.5-12.5 s, 3x); 380 and 370 are both blocked"
+        },
+        {
+          "name": "Sickle",
+          "on": "cast",
+          "skill": [1803380],
+          "say": { "en": "Block", "de": "Blocken" },
+          "show": { "en": "SICKLE – BLOCK / I-FRAME", "de": "SICHEL – BLOCKEN / IFRAME" },
+          "sound": "alarm",
+          "showSeconds": 3,
+          "cooldown": 5
+        },
+        {
+          "name": "Zikel",
+          "on": "cast",
+          "skill": [1803390],
+          "say": { "en": "Zikel, on the line", "de": "Zikel, auf die Linie" },
+          "show": { "en": "ZIKEL – ON THE LINE, DODGE THE LASERS", "de": "ZIKEL – AUF DIE LINIE, LASERN AUSWEICHEN" },
+          "sound": "alarm",
+          "showSeconds": 5,
+          "cooldown": 5
+        },
+        {
+          "name": "Fake Zikel",
+          "on": "cast",
+          "skill": [1803370],
+          "say": { "en": "Fake Zikel, dodge", "de": "Fake-Zikel, ausweichen" },
+          "show": { "en": "FAKE ZIKEL – DODGE / BLOCK", "de": "FAKE-ZIKEL – AUSWEICHEN / BLOCKEN" },
+          "sound": "alarm",
+          "showSeconds": 3,
+          "cooldown": 5
+        },
+        {
+          "name": "Tornadoes (1803350)",
+          "on": "cast",
+          "skill": [1803350],
+          "show": { "en": "TORNADOES", "de": "TORNADOS" },
+          "sound": "none",
+          "showSeconds": 3,
+          "bar": {
+            "text": { "en": "Fake Zikel", "de": "Fake-Zikel" },
+            "in": 6.1,
+            "warn": 3,
+            "warnSay": { "en": "Fake Zikel in 3", "de": "Fake-Zikel in 3" }
+          },
+          "cooldown": 5,
+          "note": "Hard 23.11.: fake Zikel 370 follows 6.1 s after 350 (6 of 7)"
+        },
+        {
+          "name": "Red/blue split",
+          "on": "cast",
+          "skill": [1803400],
+          "say": { "en": "Red blue, split up", "de": "Rot Blau aufteilen" },
+          "show": { "en": "RED / BLUE – SPLIT UP", "de": "ROT / BLAU – AUFTEILEN" },
+          "color": "#FF7070",
+          "sound": "alarm",
+          "showSeconds": 5,
+          "cooldown": 10
+        },
+        {
+          "name": "Ludra's Trial = bingo 2",
+          "on": "cast",
+          "skill": [1803040],
+          "say": { "en": "Bingo two", "de": "Bingo zwei" },
+          "show": { "en": "LUDRA'S TRIAL – BINGO 2", "de": "LUDRAS PRÜFUNG – BINGO 2" },
+          "color": "#FFB000",
+          "sound": "alarm",
+          "showSeconds": 5,
+          "bar": {
+            "text": { "en": "Bingo check", "de": "Bingo-Check" },
+            "in": 23.4,
+            "warn": 5,
+            "warnSay": { "en": "Bingo check in 5", "de": "Bingo-Check in 5" }
+          },
+          "cooldown": 8,
+          "verified": false
+        },
+        {
+          "name": "Colour circles",
+          "on": "cast",
+          "skill": [1803410],
+          "say": { "en": "Colour circles, own colour", "de": "Farbkreise, eigene Farbe" },
+          "show": { "en": "COLOUR CIRCLES – own colour", "de": "FARBKREISE – eigene Farbe" },
+          "sound": "alarm",
+          "showSeconds": 5,
+          "bar": {
+            "text": { "en": "Explosion", "de": "Explosion" },
+            "in": 8.0,
+            "warn": 3,
+            "warnSay": { "en": "Explosion in 3", "de": "Explosion in 3" }
+          },
+          "cooldown": 8,
+          "verified": false
         }
       ]
     }

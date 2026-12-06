@@ -60,7 +60,13 @@ public sealed class Fight
     public uint Entity { get; }
     public uint Npc { get; }
     public uint Zone { get; }
-    public long PullMs { get; }
+    /// <summary>Start of real combat. Moves to the confirmation when the fight started tentatively.</summary>
+    public long PullMs { get; internal set; }
+    /// <summary>
+    /// Real combat seen: the boss lost HP, a player hit it, or it cast on / hit a player. Before that the fight is
+    /// tentative: idle casts and the reset sequence after a wipe must not count as a pull (no callout, no log).
+    /// </summary>
+    public bool Confirmed { get; internal set; }
     public long EndMs { get; internal set; }
     public string Outcome { get; internal set; } = "";
     /// <summary>The boss died (as opposed to a reset/wipe, zone change, …).</summary>
@@ -73,6 +79,8 @@ public sealed class Fight
     public List<FightRecord> Records { get; } = new();
 
     internal long? BattleOffMs;
+    internal string How = "PULL";
+    internal long? FirstHitMs;
     internal int HpStep = 100;
     internal readonly HashSet<Trigger> Fired = new();
     internal readonly Dictionary<Trigger, long> LastFire = new();
@@ -149,7 +157,7 @@ public sealed class Announcer
     public uint Zone { get { lock (_gate) return _zone; } }
 
     /// <summary>A boss fight is running (the updater waits for its end).</summary>
-    public bool InFight { get { lock (_gate) return _fights.Count > 0; } }
+    public bool InFight { get { lock (_gate) return _fights.Any(f => f.Confirmed); } }
 
     public bool InModZone { get { lock (_gate) return ModZone(_zone); } }
 
@@ -190,7 +198,12 @@ public sealed class Announcer
                 case KillEvent k: OnDeath(k.TimeMs, k.Entity, "Tod"); break;
                 case GoneEvent g:
                     if (g.Flag == 3) OnDeath(g.TimeMs, g.Entity, "Tod");
-                    else if (g.Flag == 7 && FightOf(g.Entity) is { } gone) End(gone, g.TimeMs, L.T("boss gone", "Boss verschwunden"));
+                    else if (g.Flag == 7)
+                    {
+                        // despawned (e.g. the reset after a wipe): late hits on it must not pull it again
+                        if (_ents.TryGetValue(g.Entity, out var despawned) && despawned.DeadAt == 0) despawned.DeadAt = g.TimeMs;
+                        if (FightOf(g.Entity) is { } gone) End(gone, g.TimeMs, L.T("boss gone", "Boss verschwunden"));
+                    }
                     break;
                 case BuffEvent b: OnBuff(b); break;
                 case BattleEvent b: OnBattle(b); break;
@@ -253,10 +266,14 @@ public sealed class Announcer
         {
             // an add or effect entity of a running fight; player skills and summons are not of interest
             if (_fights.Count == 0 || !IsNpcSkill(c.Skill) || IsSummon(actor.Kind)) return;
-            fight = _fights.OrderByDescending(f => f.LastActivityMs).First();
+            fight = Current();
         }
         var isBoss = fight.Entity == c.Actor;
-        if (isBoss) Activity(fight, c.TimeMs);
+        if (isBoss)
+        {
+            Activity(fight, c.TimeMs);
+            if (IsPlayer(c.Target)) Confirm(fight, c.TimeMs, "boss cast on a player");
+        }
 
         var matched = false;
         foreach (var t in Active(fight, "cast"))
@@ -271,7 +288,8 @@ public sealed class Announcer
         Record(fight, c.TimeMs, "CAST", c.Skill, name, null, actor: c.Actor, target: c.Target,
             caster: isBoss ? null : Label(actor) ?? $"Entity {c.Actor}", known: known);
         fight.OpenCasts[c.Skill] = c.TimeMs;
-        if (!known && (isBoss || actor.Npc != 0) && IsNpcSkill(c.Skill)) Unknown(fight, c, name, isBoss ? null : Label(actor));
+        if (!known && fight.Confirmed && (isBoss || actor.Npc != 0) && IsNpcSkill(c.Skill))
+            Unknown(fight, c, name, isBoss ? null : Label(actor));
     }
 
     private void OnHit(HitEvent h)
@@ -284,7 +302,14 @@ public sealed class Announcer
         {
             if (h.Target == _self || Get(h.Target).Player) return;
             var hit = FightOf(h.Target) ?? Pull(h.Target, h.TimeMs);
-            if (hit is not null) Activity(hit, h.TimeMs);
+            if (hit is not null)
+            {
+                Activity(hit, h.TimeMs);
+                // A single player hit is no proof: lingering effects hit the boss while it resets after a wipe. The
+                // first hit is remembered as the pull time; the HP loss that follows confirms the fight.
+                if (!hit.Confirmed && (hit.FirstHitMs is not { } first || h.TimeMs - first > ConfirmWindowMs))
+                    hit.FirstHitMs = h.TimeMs;
+            }
             return;
         }
 
@@ -292,9 +317,13 @@ public sealed class Announcer
         if (fight is null)
         {
             if (_fights.Count == 0 || !IsNpcSkill(h.Skill)) return;
-            fight = _fights.OrderByDescending(f => f.LastActivityMs).First();
+            fight = Current();
         }
-        if (fight.Entity == h.Actor) Activity(fight, h.TimeMs);
+        if (fight.Entity == h.Actor)
+        {
+            Activity(fight, h.TimeMs);
+            if (IsPlayer(h.Target)) Confirm(fight, h.TimeMs, "boss hit a player");
+        }
         if (fight.OpenCasts.Remove(h.Skill, out var castAt))
             Record(fight, h.TimeMs, "HIT", h.Skill, _data.SkillName(h.Skill), null,
                 actor: h.Actor, target: h.Target, caster: fight.Entity == h.Actor ? null : Label(actor),
@@ -323,6 +352,16 @@ public sealed class Announcer
         Activity(fight, h.TimeMs);
         if (ent.HpMax <= 0) return;
         var pct = 100.0 * h.Hp / ent.HpMax;
+        if (!fight.Confirmed)
+        {
+            // Right after a reset the boss sits at 99.9x % and stray hits still land: only a clear loss counts.
+            if (pct >= 99.9)
+            {
+                fight.HpPct = pct;
+                return;
+            }
+            Confirm(fight, h.TimeMs, "boss lost HP");
+        }
         var before = fight.HpPct;
         fight.HpPct = pct;
         if (!double.IsNaN(before) && before < 95 && pct >= 99.9)
@@ -352,6 +391,7 @@ public sealed class Announcer
         if (_ents.TryGetValue(entity, out var dead) && dead.DeadAt == 0) dead.DeadAt = time;
         if (FightOf(entity) is { } fight)
         {
+            Confirm(fight, time, "boss died");
             var defeated = L.T("{boss} defeated", "{boss} besiegt");
             var say = fight.Def.OnKill?.Get() ?? defeated;
             if (say.Length > 0) _out.Say(Format(say, fight, default), urgent: false);
@@ -451,15 +491,18 @@ public sealed class Announcer
                 {
                     ent.Npc = d.Npc[0];
                     ent.Name = _data.NpcName(d.Npc[0]) ?? d.Name;
-                    return StartFight(m, d, entity, ent.Npc, time, L.T("PULL (recognised by its skill)", "PULL (erkannt an Fähigkeit)"));
+                    var adopted = StartFight(m, d, entity, ent.Npc, time, L.T("PULL (recognised by its skill)", "PULL (erkannt an Fähigkeit)"));
+                    Confirm(adopted, time, "verified mechanic skill"); // the boss is fighting
+                    return adopted;
                 }
         }
         return null;
     }
 
+    /// <summary>Starts a tentative fight; <see cref="Confirm"/> turns it into a pull once real combat is seen.</summary>
     private Fight StartFight(BossMod mod, BossDef def, uint entity, uint npc, long time, string how)
     {
-        var f = new Fight(mod, def, entity, npc, _zone, time);
+        var f = new Fight(mod, def, entity, npc, _zone, time) { How = how };
         _fights.Add(f);
         if (_ents.TryGetValue(entity, out var ent) && ent.HpMax > 0)
         {
@@ -467,12 +510,38 @@ public sealed class Announcer
             // joined while the boss was already hurt: thresholds it has passed stay quiet
             foreach (var t in f.Def.Triggers)
                 if (t.On == "hp" && t.Below is { } below && below > f.HpPct + 2) f.Fired.Add(t);
+            if (ent.HpCur > 0 && ent.HpCur < ent.HpMax) Confirm(f, time, "boss already hurt");
         }
-        Record(f, time, "PULL", npc, BossName(f), how == "PULL" ? null : how);
-        Alert(L.T($"Pull: {BossName(f)}", $"{BossName(f)}: Kampf beginnt"), "#FFFFFF", time, 3);
-        foreach (var t in Active(f, "pull")) Fire(f, t, time, default);
         return f;
     }
+
+    /// <summary>
+    /// Real combat seen: the fight becomes a pull (record, overlay, pull triggers). The pull time is the first player
+    /// hit when it came shortly before, else the confirmation; older records are dropped – idle casts (Rahu every
+    /// ~9 s) or the reset sequence after a wipe must not shift the pull time.
+    /// </summary>
+    private void Confirm(Fight f, long time, string why)
+    {
+        if (f.Confirmed) return;
+        f.Confirmed = true;
+        var keepFrom = time - 1_500;
+        if (f.FirstHitMs is { } hitAt && time - hitAt <= ConfirmWindowMs) keepFrom = Math.Min(keepFrom, hitAt);
+        var kept = f.Records.Where(r => r.TimeMs >= keepFrom).ToList();
+        f.Records.Clear();
+        f.PullMs = Math.Min(kept.Count > 0 ? Math.Min(time, kept[0].TimeMs) : time,
+            f.FirstHitMs is { } firstHit && time - firstHit <= ConfirmWindowMs ? firstHit : time);
+        f.LastActivityMs = Math.Max(f.LastActivityMs, time);
+        Record(f, f.PullMs, "PULL", f.Npc, BossName(f), (f.How == "PULL" ? "" : f.How + "; ") + why);
+        f.Records.AddRange(kept);
+        Alert(L.T($"Pull: {BossName(f)}", $"{BossName(f)}: Kampf beginnt"), "#FFFFFF", time, 3);
+        foreach (var t in Active(f, "pull")) Fire(f, t, time, default);
+    }
+
+    private bool IsPlayer(uint target) => target != 0 && (target == _self || _ents.GetValueOrDefault(target)?.Player == true);
+
+    /// <summary>The fight that adds and effect entities belong to: the most recently active real one.</summary>
+    private Fight Current() =>
+        _fights.Where(f => f.Confirmed).MaxBy(f => f.LastActivityMs) ?? _fights.MaxBy(f => f.LastActivityMs)!;
 
     private void Activity(Fight f, long time)
     {
@@ -483,6 +552,13 @@ public sealed class Announcer
     private void End(Fight f, long time, string outcome, bool reset = false)
     {
         if (!_fights.Remove(f)) return;
+        if (!f.Confirmed)
+        {
+            // never got into real combat (idle casts, reset sequence after a wipe): no log, no message
+            f.Bars.Clear();
+            _delayed.RemoveAll(d => d.Fight == f);
+            return;
+        }
         f.EndMs = time;
         f.Outcome = outcome;
         f.Reset = reset;
@@ -498,6 +574,7 @@ public sealed class Announcer
 
     private IEnumerable<Trigger> Active(Fight f, string on)
     {
+        if (!f.Confirmed) yield break; // nothing is announced before real combat
         foreach (var t in f.Def.Triggers)
         {
             if (t.On != on) continue;
@@ -656,7 +733,7 @@ public sealed class Announcer
         {
             if (now > _now) _now = now;
             string? marked = null;
-            foreach (var f in _fights)
+            foreach (var f in _fights.Where(f => f.Confirmed))
             {
                 uint code = 0;
                 long at = 0;
@@ -678,8 +755,9 @@ public sealed class Announcer
             }
             if (marked is null)
             {
-                Alert(L.T(_fights.Count == 0 ? "No boss fight to mark" : "Nothing to mark in the last seconds",
-                    _fights.Count == 0 ? "Kein Boss-Kampf zum Markieren" : "Nichts zum Markieren in den letzten Sekunden"),
+                var none = !_fights.Any(f => f.Confirmed);
+                Alert(L.T(none ? "No boss fight to mark" : "Nothing to mark in the last seconds",
+                    none ? "Kein Boss-Kampf zum Markieren" : "Nichts zum Markieren in den letzten Sekunden"),
                     "#C0C0C0", _now, 2.5);
                 return null;
             }
@@ -690,6 +768,12 @@ public sealed class Announcer
     }
 
     // ------------------------------------------------------------------ clock
+
+    /// <summary>A first player hit counts as the pull time when the confirmation follows within this time.</summary>
+    private const long ConfirmWindowMs = 5_000;
+
+    /// <summary>A tentative fight without boss activity for this long is dropped.</summary>
+    private const long TentativeMs = 15_000;
 
     /// <summary>Advances bars, delayed callouts and reset detection. <paramref name="now"/> uses the packet clock.</summary>
     public void Tick(long now)
@@ -707,6 +791,11 @@ public sealed class Announcer
             }
             foreach (var f in _fights.ToList())
             {
+                if (!f.Confirmed && now - f.LastActivityMs > TentativeMs)
+                {
+                    End(f, now, "", reset: true); // silently dropped
+                    continue;
+                }
                 if (now - f.LastActivityMs > f.Def.ResetAfter * 1000 ||
                     f.BattleOffMs is { } off && now - off > 8_000 && now - f.LastActivityMs > 8_000)
                 {
@@ -754,7 +843,8 @@ public sealed class Announcer
         {
             var now = _now;
             return new OverlayState(
-                _fights.Select(f => new BossView(BossName(f), f.HpPct, f.Phase, (now - f.PullMs) / 1000.0)).ToList(),
+                _fights.Where(f => f.Confirmed)
+                    .Select(f => new BossView(BossName(f), f.HpPct, f.Phase, (now - f.PullMs) / 1000.0)).ToList(),
                 _alerts.Select(a => new AlertView(a.Text, a.Color, (now - a.At) / 1000.0, a.Seconds)).ToList(),
                 _fights.SelectMany(f => f.Bars).OrderBy(b => b.EndMs)
                     .Select(b => new BarView(b.Text, Math.Max(0, (b.EndMs - now) / 1000.0), b.TotalMs / 1000.0,

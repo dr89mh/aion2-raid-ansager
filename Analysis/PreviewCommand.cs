@@ -63,9 +63,11 @@ public static class PreviewCommand
         long now = 0;
         engine = new Announcer(data, mods, new LogOutput(lines, () => now), new AnnouncerOptions { SayUnknown = true, AllBosses = allBosses, InstanceBossesOnly = true });
         var fights = new List<Fight>();
+        var logs = new FightLogWriter(Path.Combine(outDir, "kaempfe"), data);
         engine.FightEnded += f =>
         {
             fights.Add(f);
+            logs.Write(f);
             lines.Add($"---- Ende {f.Def.Name}: {f.Outcome} ({FightReport.Clock((f.EndMs - f.PullMs) / 1000.0)})");
         };
         var frames = 0;

@@ -80,7 +80,9 @@ uploads per day and network, no IP addresses stored; downloading needs the raid 
 How callouts for a boss are written is described in [MODS.md](MODS.md) (German). The built-in Ludra mod is
 [`mods/ludra.json`](mods/ludra.json). Texts can be given per language (`{ "en": "…", "de": "…" }`). Since 0.7.0 the
 Ludra part comes from our own recordings of the reworked raid (kill on 2026-11-12): timings measured from the boss's
-casts, mechanics named by the players from the video. Rahu and Ketu are partly still based on guides.
+casts, mechanics named by the players from the video. Rahu and Ketu are partly still based on guides. Since 0.8.0
+Ludra hard (zone 600083) has its own Ketu and Ludra entries from our hard raids of 2026-11-21 and 2026-11-23
+(different phase-1 rotation, orb check, tail swipe warning, "Block in 3" after the lasers).
 
 ## Building
 
